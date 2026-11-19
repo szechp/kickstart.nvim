@@ -271,6 +271,8 @@ do
   })
 end
 
+--- Because most plugins are hosted on GitHub, you can use the helper
+--- function to have less repetition in the following sections.
 ---@param repo string
 ---@return string
 local function gh(repo) return 'https://github.com/' .. repo end
@@ -598,7 +600,13 @@ do
   require('nvim-treesitter').install(parsers)
 
   local function treesitter_try_attach(buf, language)
+    -- Check if the buffer is valid (might not be after install completes)
+    if not vim.api.nvim_buf_is_valid(buf) then return end
+
+    -- Check if a parser exists and load it
     if not vim.treesitter.language.add(language) then return end
+
+    -- Enable syntax highlighting and other treesitter features
     vim.treesitter.start(buf, language)
     local has_indent_query = vim.treesitter.query.get(language, 'indents') ~= nil
     if has_indent_query then vim.bo.indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()" end
